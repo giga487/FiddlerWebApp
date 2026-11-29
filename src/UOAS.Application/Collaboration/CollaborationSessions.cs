@@ -9,6 +9,7 @@ public sealed class CollaborationSessions(TimeProvider clock, SharedArtStore art
     public static readonly TimeSpan IdleLifetime = TimeSpan.FromMinutes(15);
     public sealed class Session(string token, string name, DateTimeOffset now)
     {
+        public string? Owner { get; init; }
         public string Id { get; } = Guid.NewGuid().ToString("N");
         public string Token { get; } = token;
         public string Name { get; } = name;
@@ -25,7 +26,7 @@ public sealed class CollaborationSessions(TimeProvider clock, SharedArtStore art
     private readonly object gate = new();
     private readonly Dictionary<string, Session> sessions = new(StringComparer.Ordinal);
     private bool disposed;
-    public CollaborationSession Create(string name)
+    public CollaborationSession Create(string name, string? owner = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         name = name.Trim();
@@ -35,7 +36,7 @@ public sealed class CollaborationSessions(TimeProvider clock, SharedArtStore art
             ObjectDisposedException.ThrowIf(disposed, this);
             Sweep();
             if (sessions.Count >= 64) throw new InvalidOperationException("Too many active collaboration sessions. Close a session or wait for idle expiry.");
-            var session = new Session(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), name, clock.GetUtcNow());
+            var session = new Session(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), name, clock.GetUtcNow()) { Owner = owner };
             sessions.Add(session.Token, session); return session.Info();
         }
     }

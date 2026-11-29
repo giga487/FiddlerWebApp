@@ -39,6 +39,13 @@ public partial class BackendProgram
                 .WithMethods("GET", "POST", "PUT", "DELETE").WithHeaders("Content-Type", "X-UOAS-Session").WithExposedHeaders("ETag")));
         builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 12 * 1024 * 1024);
         var app = builder.Build();
+        // The portal gateway is the only network path into this backend in hosted mode.
+        if (builder.Configuration.GetValue<bool>("Portal:Required")) app.Use(async (http, next) => {
+            if (http.Request.Path != "/health" && (!Guid.TryParse(http.Request.Headers["X-Portal-Account"], out _) || string.IsNullOrWhiteSpace(http.Request.Headers["X-Portal-Name"]))) {
+                http.Response.StatusCode = 401; return;
+            }
+            await next(http);
+        });
         app.UseCors();
         app.UseSerilogRequestLogging();
         app.MapGet("/health", () => Results.Ok(new { service = "UOAS.Backend", status = "ready" }));

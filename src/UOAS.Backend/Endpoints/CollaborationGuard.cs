@@ -14,6 +14,8 @@ public sealed class CollaborationGuard(CollaborationSessions sessions, ILogger<C
         try
         {
             using var use = await sessions.AcquireAsync(token, http.RequestAborted);
+            if (use.Session.Owner is not null && use.Session.Owner != http.Request.Headers["X-Portal-Account"].ToString())
+                return Results.Problem(statusCode: 403, detail: "This collaboration session belongs to another account.");
             http.Items[typeof(CollaborationSessions.Session)] = use.Session;
             return await next(context);
         }

@@ -10,7 +10,7 @@
 
 <PageTitle>Graphics · @ApplicationInfo.Name</PageTitle>
 <section class="graphics-workbench">
-    <div class="catalog-panel"><div class="eyebrow">@ApplicationInfo.ShortName / ASSET LIBRARY</div><h1>@(ViewModel.Kind == ResourceKind.Land ? "Land tile workshop" : "Graphics workshop")</h1><a href="/gump/compare">Compare and copy Gumps between libraries</a>
+    <div class="catalog-panel"><div class="eyebrow">@ApplicationInfo.ShortName / ASSET LIBRARY</div><h1>@(ViewModel.Kind == ResourceKind.Land ? "Land tile workshop" : "Graphics workshop")</h1><a href="gump/compare">Compare and copy Gumps between libraries</a>
         @if (ViewModel.Workspace is null) { <p>Select and open an asset library above.</p> }
         else
         {

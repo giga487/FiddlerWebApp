@@ -11,7 +11,7 @@
         </div>
         <div class="hero-copy">
             <div><p class="hero-eyebrow">BUILD SOMETHING WORTH EXPLORING</p><h1 id="home-heading">@ApplicationInfo.Name</h1><p>@ApplicationInfo.Description. Browse, edit and compose the resources behind your world.</p></div>
-            <div class="hero-actions"><a class="primary-link" href="/gump">Open the asset catalog <span aria-hidden="true">↗</span></a><a class="secondary-link" href="/configuration">Configure your client folder</a></div>
+            <div class="hero-actions"><a class="primary-link" href="gump">Open the asset catalog <span aria-hidden="true">↗</span></a><a class="secondary-link" href="configuration">Configure your client folder</a></div>
         </div>
         <button class="motion-toggle" @onclick="() => motionPaused = !motionPaused" aria-pressed="@motionPaused">@(motionPaused ? "Resume animation" : "Pause animation")</button>
     </section>
@@ -27,7 +27,7 @@
                 </a>
             }
         </div>
-        <div class="workspace-note"><span class="note-symbol" aria-hidden="true">[+]</span><p><strong>Your originals stay yours.</strong> Work with drafts and export new versions. Configure a folder on the server to start browsing your client resources.</p><a href="/configuration">Set up your workspace →</a></div>
+        <div class="workspace-note"><span class="note-symbol" aria-hidden="true">[+]</span><p><strong>Your originals stay yours.</strong> Work with drafts and export new versions. Configure a folder on the server to start browsing your client resources.</p><a href="configuration">Set up your workspace →</a></div>
     </section>
     <footer class="home-footer"><span>@ApplicationInfo.ShortName · @ApplicationInfo.Name</span><span>MADE FOR WORLDBUILDERS</span></footer>
 </div>

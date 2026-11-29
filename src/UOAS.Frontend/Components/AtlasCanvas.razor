@@ -18,7 +18,7 @@
 @if (hits.Count > 0) { <div class="atlas-hits"><strong>Regions at this point</strong>@foreach (var hit in hits) { <button @onclick="() => SelectHit(hit.Summary.Id)">@(hit.Summary.Name.Length == 0 ? $"Unnamed {hit.Summary.Id}" : hit.Summary.Name) · priority @hit.Summary.Priority @(hit.Summary.Lock is { } held ? "· " + held.UserName : "")</button> }</div> }
 }
 else
-{ <p class="notice">Add a client library containing map*.mul or map*legacymul.uop and radarcol.mul in <a href="/configuration">Configuration</a>. Custom maps need a name and dimensions matching the server.</p> }
+{ <p class="notice">Add a client library containing map*.mul or map*legacymul.uop and radarcol.mul in <a href="configuration">Configuration</a>. Custom maps need a name and dimensions matching the server.</p> }
 </div>
 @code {
     [Parameter, EditorRequired] public AtlasViewModel ViewModel { get; set; } = null!;

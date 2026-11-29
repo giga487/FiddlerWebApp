@@ -11,9 +11,10 @@ public static class CollaborationEndpoints
     public static AssetWorkspace Workspace(HttpContext http, Guid id) => CollaborationGuard.Session(http).Workspace(id);
     public static void MapCollaboration(this WebApplication app)
     {
-        app.MapPost("/api/sessions", (StartSessionRequest request, CollaborationSessions sessions) =>
+        app.MapPost("/api/sessions", (StartSessionRequest request, CollaborationSessions sessions, HttpContext http, IConfiguration config) =>
         {
-            try { return Results.Ok(sessions.Create(request.Name)); }
+            try { return Results.Ok(sessions.Create(config.GetValue<bool>("Portal:Required") ? http.Request.Headers["X-Portal-Name"].ToString() : request.Name,
+                config.GetValue<bool>("Portal:Required") ? http.Request.Headers["X-Portal-Account"].ToString() : null)); }
             catch (ArgumentException ex) { return Results.Problem(statusCode: 400, detail: ex.Message); }
             catch (InvalidOperationException ex) { return Results.Problem(statusCode: 429, detail: ex.Message); }
         });
