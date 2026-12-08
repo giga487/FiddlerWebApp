@@ -33,6 +33,7 @@ public partial class BackendProgram
         builder.Services.AddSingleton(services => new SharedDocumentStore(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "documents"), services.GetRequiredService<ResourceLeaseManager>()));
         builder.Services.AddOpenApi();
         builder.Services.AddSingleton<CollaborationSessions>();
+        builder.Services.AddSingleton<ArchiveImportStore>();
         builder.Services.AddHostedService<CollaborationReaper>();
         builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
             policy.WithOrigins(builder.Configuration.GetSection("Frontend:Origins").Get<string[]>() ?? ["http://localhost:5178", "http://127.0.0.1:5178"])

@@ -73,6 +73,7 @@ public static class CollaborationEndpoints
         DocumentEndpoints.Map(api);
         RegionEndpoints.Map(api);
         StorageEndpoints.Map(api);
+        ArchiveImportEndpoints.Map(api);
         AtlasEndpoints.Map(api);
     }
 }

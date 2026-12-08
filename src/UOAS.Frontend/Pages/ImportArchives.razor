@@ -1,0 +1,134 @@
+@page "/import-archives"
+@implements IDisposable
+@inject IAssetApi Api
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+<PageTitle>Import MUL archives · @ApplicationInfo.Name</PageTitle>
+<section class="tool-page">
+    <h1>Import MUL archives</h1>
+    <p>Upload complete MUL files from your computer to create a new export. The import is available for review before it is published to the game.</p>
+    <p class="muted">Select matching data and index files together. For a map, select its map, static index and statics files. Limit 2 GiB per import.</p>
+    <div class="tool-fields">
+        <label>MUL files <InputFile OnChange="SelectFiles" accept=".mul" multiple disabled="@(upload is not null)" /></label>
+        <button type="button" class="primary" @onclick="ImportAsync" disabled="@(upload is not null || files.Count == 0)">Import files</button>
+        @if (upload is not null)
+        {
+            <button type="button" @onclick="Cancel">Cancel import</button>
+        }
+    </div>
+    @if (files.Count > 0)
+    {
+        <ul>
+            @foreach (var file in files)
+            {
+                <li>@file.Name (@(file.Size.ToString("N0")) bytes)</li>
+            }
+        </ul>
+    }
+    @if (upload is not null)
+    {
+        <label>Upload progress <progress value="@sent" max="@total"></progress></label>
+    }
+    @if (error is not null)
+    {
+        <p class="notice error" role="alert">@error</p>
+    }
+    @if (completed is not null)
+    {
+        <p class="notice success" role="status">Export ready: <code>@completed</code></p>
+        @if (Configuration.GetValue<bool>("PortalAuthentication"))
+        {
+            <a href="/admin/assets">Review in the portal</a>
+        }
+    }
+</section>
+
+@code {
+    private IReadOnlyList<IBrowserFile> files = [];
+    private ArchiveImportFile[] manifest = [];
+    private CancellationTokenSource? upload;
+    private string? error;
+    private string? completed;
+    private long total;
+    private long sent;
+
+    private void SelectFiles(InputFileChangeEventArgs selection)
+    {
+        error = null;
+        completed = null;
+        files = [];
+        try
+        {
+            var selected = selection.GetMultipleFiles(ArchiveImport.MaxFiles);
+            manifest = ArchiveImport.Validate(selected.Select(file => new ArchiveImportFile(file.Name, file.Size)).ToArray());
+            total = manifest.Sum(file => file.Bytes);
+            files = selected;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        if (upload is not null || files.Count == 0)
+            return;
+
+        using var operation = new CancellationTokenSource();
+        upload = operation;
+        sent = 0;
+        error = null;
+        completed = null;
+        string? importPath = null;
+        try
+        {
+            var token = operation.Token;
+            var started = await Api.PostAsync<ArchiveImportStarted>("api/archive-imports/", new ArchiveImportRequest(manifest), token);
+            importPath = $"api/archive-imports/{started.Id}";
+            var buffer = new byte[ArchiveImport.ChunkBytes];
+            for (int i = 0; i < files.Count; i++)
+            {
+                var file = files[i];
+                if (file.Size == 0)
+                    continue;
+
+                await using var stream = file.OpenReadStream(ArchiveImport.MaxBytes, token);
+                for (long offset = 0; offset < file.Size;)
+                {
+                    int count = (int)Math.Min(buffer.Length, file.Size - offset);
+                    await stream.ReadExactlyAsync(buffer.AsMemory(0, count), token);
+                    await Api.UploadChunkAsync($"{importPath}/files/{i}?offset={offset}", buffer, count, token);
+                    offset += count;
+                    sent += count;
+                    StateHasChanged();
+                }
+            }
+            var result = await Api.PostAsync<ArchiveImportCompleted>(importPath + "/complete", token: token);
+            importPath = null;
+            completed = result.Folder;
+            files = [];
+        }
+        catch (OperationCanceledException) when (operation.IsCancellationRequested)
+        {
+            error = "Import canceled.";
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException or JSException or OperationCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            if (importPath is not null)
+            {
+                try { await Api.DeleteAsync(importPath); }
+                catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or OperationCanceledException) { }
+            }
+            upload = null;
+        }
+    }
+
+    private void Cancel() => upload?.Cancel();
+
+    public void Dispose() => Cancel();
+}

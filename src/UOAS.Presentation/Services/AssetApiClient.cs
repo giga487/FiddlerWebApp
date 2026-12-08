@@ -14,6 +14,7 @@ public interface IAssetApi
     Task DeleteAsync(string path, CancellationToken token = default);
     Task<byte[]> ImageAsync(string path, CancellationToken token = default);
     Task UploadAsync(string path, byte[] png, CancellationToken token = default);
+    Task UploadChunkAsync(string path, byte[] buffer, int count, CancellationToken token = default);
     Task PutAsync(string path, object value, CancellationToken token = default);
 }
 
@@ -71,6 +72,13 @@ public sealed class AssetApiClient(HttpClient http) : IAssetApi
         await Ensure(response, token);
         return await response.Content.ReadAsByteArrayAsync(token);
     }
+    public Task UploadChunkAsync(string path, byte[] buffer, int count, CancellationToken token = default)
+    {
+        var content = new ByteArrayContent(buffer, 0, count);
+        content.Headers.ContentType = new("application/octet-stream");
+        return Send(HttpMethod.Put, path, content, token);
+    }
+
     public Task UploadAsync(string path, byte[] png, CancellationToken token = default)
     {
         var content = new ByteArrayContent(png); content.Headers.ContentType = new("image/png");
