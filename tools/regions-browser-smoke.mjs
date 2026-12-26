@@ -38,10 +38,9 @@ try{
   await alice.press('Publish regions');await alice.wait('document.querySelector(".notice.success")?.textContent.includes("Published region revision")','JSON publication');
   await bob.press('Refresh published regions');await bob.wait('Array.from(document.querySelectorAll("td")).some(td=>td.textContent.includes("priority 91"))','Shared revision visible');
   await select(alice,'Cellar');
-  await alice.wait('document.querySelector(".tool-output h2")?.textContent.includes("Cellar")','Visibility region');
+  await alice.wait('document.querySelector(".tool-output h2")?.textContent.includes("Cellar")','Child region');
   await alice.press('Start editing region');
   await alice.wait('document.querySelector(".lock-status")?.textContent.includes("Alice")','Child region lock');
-  if(!await alice.evaluate('document.querySelector(".tool-page").textContent.includes("3D visibility")'))throw new Error('Visibility fields missing');
   await fs.mkdir(output,{recursive:true});
   const screenshot=await alice.command('Page.captureScreenshot',{format:'png'});await fs.writeFile(`${output}/uoas-regions.png`,Buffer.from(screenshot.result.data,'base64'));
   await alice.press('Release region');
@@ -53,5 +52,5 @@ try{
   if(!await alice.evaluate('document.documentElement.scrollWidth<=innerWidth'))throw new Error('Region page mobile overflow');
   await alice.press('End session');
   if(failures.length)throw new Error(failures.join('\n'));
-  console.log('PASS: regions WASM, Skia volumes, Alice/Bob ID locks, foreign save disabled, JSON publish/refresh, visibility fields, session cleanup and mobile layout.');
+  console.log('PASS: regions WASM, Skia volumes, Alice/Bob ID locks, foreign save disabled, JSON publish/refresh, session cleanup and mobile layout.');
 }finally{await Promise.race([alice.command('Browser.close'),sleep(1000)]);alice.socket.close();bob.socket.close();}

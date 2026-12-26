@@ -7,8 +7,8 @@ name, open Regions, choose a server source and open its region catalog.
 ## Server behavior verified
 
 The implementation follows the local server's RegionJsonSerializer, Region,
-RegionByNameConverter, Rectangle3DConverter, RegionJsonRegistration and
-VisibilityRegion. `Data/regions.json` is an array loaded at server startup.
+RegionByNameConverter, Rectangle3DConverter and
+RegionJsonRegistration. `Data/regions.json` is an array loaded at server startup.
 `$type` selects a registered region class. Named regions are identified within
 a map; anonymous regions are valid and several can occupy the same map. The
 server uses priority and hierarchy to select regions at a location.
@@ -17,8 +17,7 @@ Each region's Area contains one or more half-open rectangular volumes. Missing
 vertical coordinates follow the server converter's defaults. Parent references
 contain Name and Map; the parent must be registered before its child is read.
 Expansion filters affect registration. Type-specific fields include music,
-entrances, rune names, logout/spawn settings, guards and 3D visibility. Visibility
-radius is 0 for inheritance or 1–24; modes are Inherit, Enabled and Disabled.
+entrances, rune names, logout/spawn settings and guards.
 
 House, quest and other dynamic regions are created by game code and do not belong
 to this static file. The editor does not inspect or mutate the running game's
@@ -75,9 +74,8 @@ region's Map property. Drawing, moving and resizing require the selected ID lock
 and modify the form until Save region draft is chosen.
 
 Browse/search by map, name or type. The editor exposes name, map, type, priority,
-parent, volumes, locations, music, expansion limits, common rules and visibility
-settings. Its Skia preview fits all selected-region volumes and supports a Z
-slice. Advanced JSON retains properties specific to custom types. Geometry
+parent, volumes, locations, music, expansion limits and common rules. Its Skia
+preview fits all selected-region volumes and supports a Z slice. Advanced JSON retains properties specific to custom types. Geometry
 edited through controls is written in the server's x1/y1/z1/x2/y2/z2 encoding.
 
 UOAS assigns persistent numeric IDs in its own manifest. IDs are independent of

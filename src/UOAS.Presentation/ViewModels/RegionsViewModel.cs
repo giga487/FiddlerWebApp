@@ -130,13 +130,13 @@ public sealed class RegionsViewModel : ObservableViewModel, IAsyncDisposable
     private JsonObject? Form()
     { try { return JsonNode.Parse(JsonText) as JsonObject; } catch (JsonException) { return null; } }
     public string Field(string key) => Form()?[key]?.ToString() ?? "";
-    public void SetField(string key, string? input, bool numeric = false)
+    public void SetField(string key, string? input)
     {
         if (!OwnsSelection) return;
-        try { var value = JsonNode.Parse(JsonText)!.AsObject(); if (string.IsNullOrEmpty(input)) value.Remove(key); else value[key] = numeric ? JsonValue.Create(int.Parse(input)) : JsonValue.Create(input); JsonText = value.ToJsonString(Json); Notify(); }
+        try { var value = JsonNode.Parse(JsonText)!.AsObject(); if (string.IsNullOrEmpty(input)) value.Remove(key); else value[key] = input; JsonText = value.ToJsonString(Json); Notify(); }
         catch (Exception ex) when (ex is JsonException or FormatException or OverflowException or InvalidOperationException) { Error = ex.Message; Notify(); }
     }
-    public bool Boolean(string key) => bool.TryParse(Field(key), out bool result) ? result : key == "Visibility3DCheckLineOfSight";
+    public bool Boolean(string key) => bool.TryParse(Field(key), out bool result) && result;
     public int PointField(string key, int axis)
     {
         try

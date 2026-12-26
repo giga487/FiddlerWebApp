@@ -9,7 +9,7 @@ namespace UOAS.Application.Regions;
 public static class RegionDocument
 {
     public static readonly JsonDocumentOptions ReadOptions = new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip, MaxDepth = 32 };
-    public static readonly string[] Types = ["Region", "BaseRegion", "TownRegion", "DungeonRegion", "VisibilityRegion", "GuardedRegion", "GreenAcresRegion", "JailRegion", "MondainRegion", "NewMaginciaRegion", "NoHousingRegion", "NoHousingGuardedRegion", "NoTravelSpellsAllowedRegion", "TwistedWealdDesertRegion", "CrystalFieldRegion", "IcyRiverRegion", "AcidRiverRegion", "PoisonedTreeRegion", "LostCityEntranceRegion", "PoisonedCemeteryRegion", "WrongLevel3Region", "WrongJailRegion", "BlackthornDungeonRegion", "CousteauPerronHouseRegion", "ApprenticeRegion", "SeaMarketRegion", "ExploringDeepCreaturesRegion", "UnderwaterRegion", "ExodusDungeonRegion", "DoomGuardianRegion", "TokunoDocksRegion", "TombOfKingsRegion", "ToKBridgeRegion", "BattleRegion"];
+    public static readonly string[] Types = ["Region", "BaseRegion", "TownRegion", "DungeonRegion", "GuardedRegion", "GreenAcresRegion", "JailRegion", "MondainRegion", "NewMaginciaRegion", "NoHousingRegion", "NoHousingGuardedRegion", "NoTravelSpellsAllowedRegion", "TwistedWealdDesertRegion", "CrystalFieldRegion", "IcyRiverRegion", "AcidRiverRegion", "PoisonedTreeRegion", "LostCityEntranceRegion", "PoisonedCemeteryRegion", "WrongLevel3Region", "WrongJailRegion", "BlackthornDungeonRegion", "CousteauPerronHouseRegion", "ApprenticeRegion", "SeaMarketRegion", "ExploringDeepCreaturesRegion", "UnderwaterRegion", "ExodusDungeonRegion", "DoomGuardianRegion", "TokunoDocksRegion", "TombOfKingsRegion", "ToKBridgeRegion", "BattleRegion"];
     public static string Text(JsonElement value, string key, string fallback = "") => value.TryGetProperty(key, out var field) && field.ValueKind != JsonValueKind.Null ? field.ToString() : fallback;
     public static int Number(JsonElement value, string key, int fallback = 0) => value.TryGetProperty(key, out var field) ? field.GetInt32() : fallback;
     public static string Identity(JsonElement value) => Text(value, "Map") + "\0" + Text(value, "Name");
@@ -79,9 +79,7 @@ public static class RegionDocument
         foreach (string field in new[] { "GoLocation", "Entrance" }) if (value.TryGetProperty(field, out var point)) _ = Point(point);
         if (value.TryGetProperty("Parent", out var parent) && parent.ValueKind != JsonValueKind.Null)
             if (parent.ValueKind != JsonValueKind.Object || !parent.TryGetProperty("Name", out var name) || name.ValueKind != JsonValueKind.String || !parent.TryGetProperty("Map", out var map) || map.ValueKind != JsonValueKind.String) throw new ArgumentException("A parent requires its Name and Map.");
-        if (value.TryGetProperty("Visibility3DMode", out var mode) && mode.GetString() is not ("Inherit" or "Enabled" or "Disabled")) throw new ArgumentException("Choose Inherit, Enabled or Disabled visibility.");
-        if (value.TryGetProperty("Visibility3DRadius", out var radius) && radius.GetInt32() is < 0 or > 24) throw new ArgumentException("Visibility radius must be from 0 (inherit) to 24.");
-        foreach (string field in new[] { "Visibility3DCheckLineOfSight", "GuardsDisabled", "NoLogoutDelay", "ExcludeFromParentSpawns" })
+        foreach (string field in new[] { "GuardsDisabled", "NoLogoutDelay", "ExcludeFromParentSpawns" })
             if (value.TryGetProperty(field, out var boolean) && boolean.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new ArgumentException(field + " must be a boolean.");
         int Expansion(string field, int fallback)
         {

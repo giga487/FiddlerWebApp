@@ -143,7 +143,7 @@ public sealed class LockIntegrationTests
             File.WriteAllText(RegionFile, """
                 [
                   { "$type":"BaseRegion", "Name":"Harbor", "Map":"Felucca", "Priority":50, "Area":[{"x1":0,"y1":0,"x2":100,"y2":100}], "CustomRule":{"keep":true} },
-                  { "$type":"VisibilityRegion", "Name":"Cellar", "Map":"Felucca", "Priority":100, "Parent":{"Name":"Harbor","Map":"Felucca"}, "Area":[{"x1":10,"y1":10,"z1":-20,"x2":20,"y2":20,"z2":0}], "Visibility3DMode":"Enabled", "Visibility3DRadius":24 },
+                  { "$type":"DungeonRegion", "Name":"Cellar", "Map":"Felucca", "Priority":100, "Parent":{"Name":"Harbor","Map":"Felucca"}, "Area":[{"x1":10,"y1":10,"z1":-20,"x2":20,"y2":20,"z2":0}] },
                   { "$type":"TownRegion", "Name":"Harbor", "Map":"Sea", "Priority":50, "Area":[{"x1":100,"y1":100,"x2":200,"y2":200}] }
                 ]
                 """);

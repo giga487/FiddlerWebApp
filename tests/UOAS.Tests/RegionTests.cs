@@ -162,8 +162,8 @@ public sealed class RegionTests
         await br.SourcesCommand.ExecuteAsync(); br.Source = "alias"; await br.OpenCommand.ExecuteAsync();
         await ar.SelectAsync(1); await ar.AcquireCommand.ExecuteAsync(); await br.SelectAsync(1);
         Assert.False(br.AcquireCommand.CanExecute(null)); Assert.False(br.SaveCommand.CanExecute(null)); Assert.Contains("Alice", br.Selected!.Summary.Lock!.UserName);
-        ar.Priority = 123; ar.EditVolume(0, 5, "10"); ar.SetField("Visibility3DRadius", "12", true); await ar.SaveCommand.ExecuteAsync(); Assert.Null(ar.Error);
-        Assert.Equal(123, ar.Selected!.Summary.Priority); Assert.Equal(10, ar.Area[0].Z2); Assert.Equal("12", ar.Field("Visibility3DRadius"));
+        ar.Priority = 123; ar.EditVolume(0, 5, "10"); ar.SetField("RuneName", "Harbor"); await ar.SaveCommand.ExecuteAsync(); Assert.Null(ar.Error);
+        Assert.Equal(123, ar.Selected!.Summary.Priority); Assert.Equal(10, ar.Area[0].Z2); Assert.Equal("Harbor", ar.Field("RuneName"));
         await ar.PublishCommand.ExecuteAsync(); Assert.Null(ar.Error); Assert.NotNull(ar.Exported);
     }
     [Theory]
@@ -174,11 +174,11 @@ public sealed class RegionTests
     public void VolumeEncodingsMatchServerSemantics(string json, int z1, int z2)
     { using var doc = JsonDocument.Parse(json); var volume = RegionDocument.Volume(doc.RootElement); Assert.Equal(z1, volume.Z1); Assert.Equal(z2, volume.Z2); }
     [Fact]
-    public void InvalidHierarchyAndVisibilityAreRejected()
+    public void InvalidHierarchyAndFieldsAreRejected()
     {
         static JsonElement Value(string parent, string name) => JsonSerializer.SerializeToElement(new { Name = name, Map = "Felucca", Parent = new { Name = parent, Map = "Felucca" }, Area = new[] { new { x1 = 0, y1 = 0, x2 = 10, y2 = 10 } } });
         Assert.Throws<InvalidOperationException>(() => RegionDocument.Ordered([Value("B", "A"), Value("A", "B")]));
-        var value = JsonNode.Parse(Value("B", "A").GetRawText())!.AsObject(); value["Visibility3DRadius"] = 25;
+        var value = JsonNode.Parse(Value("B", "A").GetRawText())!.AsObject(); value["GuardsDisabled"] = "yes";
         Assert.Throws<ArgumentException>(() => RegionDocument.Validate(JsonSerializer.SerializeToElement(value)));
     }
     [Fact]
